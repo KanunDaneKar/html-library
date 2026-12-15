@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سینمای آموزش جامع جنگو (Django) - از صفر تا صد واقعی</title>
+    <!-- فونت وزیرمتن از Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- آیکون‌های Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        midnight: {
+                            950: '#040711',
+                            900: '#090E1E',
+                            850: '#0F172A',
+                            800: '#162038'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s ease-in-out infinite',
+                        'flow-dash': 'flowDash 1.5s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.7', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.03)' },
+                        },
+                        flowDash: {
+                            'to': { strokeDashoffset: '-24' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #040711;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* افکت‌های شیشه‌ای عمیق (Glassmorphism) */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
+        }
+
+        .glass-sub {
+            background: rgba(9, 14, 30, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* رنگ‌بندی معنایی هدر پنل‌ها */
+        .semantic-terminal { border-top: 2px solid #10b981; }
+        .semantic-code { border-top: 2px solid #8b5cf6; }
+        .semantic-db { border-top: 2px solid #0ea5e9; }
+        .semantic-browser { border-top: 2px solid #38bdf8; }
+
+        /* مکان‌نمای تایپ زنده */
+        .typing-cursor::after {
+            content: '▋';
+            display: inline-block;
+            color: #10b981;
+            animation: blink 0.9s step-end infinite;
+            margin-right: 3px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* خط نورانی کد */
+        .code-line {
+            transition: all 0.35s ease;
+            border-right: 3px solid transparent;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .code-line.highlight-violet {
+            background: rgba(139, 92, 246, 0.18);
+            border-right-color: #a78bfa;
+        }
+        .code-line.highlight-amber {
+            background: rgba(245, 158, 11, 0.16);
+            border-right-color: #fbbf24;
+        }
+
+        /* انیمیشن ورود صحنه */
+        .scene-fade {
+            animation: sceneIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes sceneIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* اسکرول‌بار ظریف */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-midnight-950 text-slate-100 selection:bg-emerald-500 selection:text-white">
+
+    <!-- پس‌زمینه نورانی عمیق (Deep Slate & Midnight Blue) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-40 right-10 w-[520px] h-[520px] bg-emerald-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/3 -left-20 w-[480px] h-[480px] bg-violet-600/10 rounded-full blur-[120px]"></div>
+        <div class="absolute -bottom-32 right-1/3 w-[500px] h-[500px] bg-sky-600/10 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- هدر سینمایی و نقشه ۸ پرده -->
+    <header class="relative z-20 glass-panel border-b border-slate-800/80 px-4 sm:px-6 py-3">
+        <div class="max-w-[1440px] mx-auto flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- برند و وضعیت پخش خودکار -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid fa-clapperboard text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h1 class="font-extrabold text-sm sm:text-base md:text-lg tracking-tight text-white">شبیه‌ساز سینمایی ساخت سایت واقعی با جنگو (Django)</h1>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                تمام‌خودکار (Zero-Click)
+                            </span>
+                        </div>
+                        <p id="act-header-title" class="text-xs text-slate-400 mt-0.5">پرده ۱ از ۸: تولد ایده و آماده‌سازی محیط توسعه</p>
+                    </div>
+                </div>
+
+                <!-- راهنمای رنگ‌بندی معنایی برای درک بهتر مخاطب -->
+                <div class="hidden xl:flex items-center gap-3 text-[11px] bg-midnight-900/90 px-3.5 py-1.5 rounded-xl border border-slate-800">
+                    <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>ترمینال و سرور</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="flex items-center gap-1.5 text-violet-400"><span class="w-2 h-2 rounded-full bg-violet-400"></span>کدهای پایتون و جنگو</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="flex items-center gap-1.5 text-sky-400"><span class="w-2 h-2 rounded-full bg-sky-400"></span>دیتابیس و مرورگر</span>
+                </div>
+            </div>
+
+            <!-- نوار ۸ پرده آموزشی -->
+            <div id="acts-bar" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+                <!-- با جاوااسکریپت ساخته می‌شود -->
+            </div>
+        </div>
+    </header>
+
+    <!-- فضای کاری سه‌گانه هوشمند (Split-Screen Workspace) -->
+    <main class="relative z-10 flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-col justify-between gap-3.5">
+        
+        <!-- شبکه سه‌ستونه: ستون ۱ (درخت فایل‌ها) | ستون ۲ (ویرایشگر کد / ترمینال) | ستون ۳ (نمای زنده معماری / دیتابیس / مرورگر) -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch min-h-[430px]">
+            
+            <!-- ستون اول: درخت ساختار پروژه (2.5 -> 3 ستون در دسکتاپ) -->
+            <aside class="lg:col-span-3 glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between overflow-hidden">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                        <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+                            <i class="fa-solid fa-folder-tree text-amber-400"></i>
+                            <span>ساختار زنده پروژه</span>
+                        </div>
+                        <span id="project-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400" dir="ltr">~/myshop</span>
+                    </div>
+                    <div id="file-tree-container" class="space-y-1.5 font-mono text-xs" dir="ltr">
+                        <!-- درخت فایل‌ها به صورت انیمیشنی اینجا ظاهر می‌شود -->
+                    </div>
+                </div>
+
+                <!-- راهنمای سریع فایل انتخاب‌شده -->
+                <div id="file-role-box" class="mt-3 pt-3 border-t border-slate-800/90 text-[11px] text-slate-400 leading-relaxed">
+                    <div class="font-bold text-amber-400 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span id="file-role-title">وضعیت پروژه:</span>
+                    </div>
+                    <p id="file-role-desc">در حال آماده‌سازی پوشه اصلی پروژه...</p>
+                </div>
+            </aside>
+
+            <!-- ستون دوم: ترمینال و ویرایشگر کد پایتون/جنگو (4.5 -> 4 ستون) -->
+            <section id="center-workspace" class="lg:col-span-4 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                <!-- محتوای ترمینال یا کد اینجا رندر می‌شود -->
+            </section>
+
+            <!-- ستون سوم: نمای زنده دیتابیس، معماری MVT و مرورگر واقعی (5 ستون) -->
+            <section id="right-live-view" class="lg:col-span-5 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                <!-- خروجی بصری، جدول دیتابیس، پنل ادمین یا مرورگر اینجا رندر می‌شود -->
+            </section>
+
+        </div>
+
+        <!-- باکس زیرنویس سینمایی و راوی هوشمند -->
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-4 border-r-4 border-r-emerald-400 shadow-xl">
+            <div class="flex items-start gap-3 sm:gap-4">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i id="narrator-icon" class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <span id="narrator-subtitle" class="text-xs font-bold text-emerald-400 tracking-wide">راوی سینمایی • توضیح ساده و همه‌فهم</span>
+                        <span id="scene-indicator" class="text-[11px] font-mono text-slate-400 bg-slate-900/90 px-2.5 py-0.5 rounded-md border border-slate-800">سکانس 1 از 3</span>
+                    </div>
+                    <p id="narrator-text" class="text-sm sm:text-base leading-relaxed font-medium text-slate-100">
+                        در حال شروع نمایش خودکار...
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- نوار وضعیت ظریف پایین صفحه (بدون نیاز به هیچ تعاملی) -->
+    <footer class="relative z-20 px-4 pb-3 pt-1">
+        <div class="max-w-3xl mx-auto glass-panel rounded-full px-4 py-1.5 flex items-center justify-between gap-4 text-[11px] text-slate-400">
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="footer-act-name" class="font-semibold text-slate-200">پرده ۱: تولد ایده و نصب جنگو</span>
+            </div>
+
+            <!-- نوار پیشرفت پیوسته کل فیلم آموزشی -->
+            <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="global-progress-bar" class="h-full bg-gradient-to-l from-emerald-400 via-cyan-400 to-violet-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 font-mono">
+                <span id="global-percent" class="text-emerald-400 font-bold">0%</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- موتور داستان‌سرایی و انیمیشن خودکار -->
+    <script>
+        // =========================================================================
+        // 1. تعریف ساختار ۸ پرده کامل آموزشی از صفر تا صد واقعی
+        // =========================================================================
+        const ACTS = [
+            {
+                id: 1,
+                shortTitle: "۱. آماده‌سازی محیط",
+                fullTitle: "پرده ۱ از ۸: تولد ایده و آماده‌سازی محیط توسعه",
+                icon: "fa-terminal",
+                scenes: [
+                    {
+                        duration: 6500,
+                        icon: "fa-lightbulb",
+                        subtitle: "قدم اول • چرا از محیط مجازی استفاده می‌کنیم؟",
+                        narration: "سلام! می‌خواهیم یک فروشگاه اینترنتی واقعی به نام «مای‌شاپ» را از صفر بسازیم. ابتدا یک اتاق کار تمیز و جداگانه به نام «محیط مجازی» (venv) می‌سازیم تا ابزارهای این سایت با برنامه‌های دیگر کامپیوتر قاطی نشوند.",
+                        treeFiles: ["venv/"],
+                        activeFile: "venv/",
+                        fileRoleTitle: "محیط مجازی (Virtual Environment)",
+                        fileRoleDesc: "یک جعبه ابزار ایزوله و اختصاصی فقط برای همین وب‌سایت.",
+                        centerMode: "terminal",
+                        termCmd: "python -m venv venv && source venv/bin/activate",
+                        termProgress: 100,
+                        termOut: "✔ پایتون نسخه 3.12 شناسایی شد.\n✔ محیط مجازی (venv) ساخته و فعال گردید.",
+                        rightMode: "env_diagram",
+                        envStage: 1
+                    },
+                    {
+                        duration: 7500,
+                        icon: "fa-cloud-arrow-down",
+                        subtitle: "قدم دوم • نصب موتور قدرتمند جنگو",
+                        narration: "حالا با یک دستور ساده، فریم‌ورک جنگو را دانلود و نصب می‌کنیم. جنگو مثل یک جعبه ابزار فوق‌پیشرفته است که سیستم امنیت، پنل مدیریت و اتصال به دیتابیس را از قبل آماده دارد.",
+                        treeFiles: ["venv/"],
+                        activeFile: "venv/",
+                        fileRoleTitle: "نصب بسته Django",
+                        fileRoleDesc: "دریافت آخرین نسخه رسمی و پایدار جنگو از مخزن پایتون.",
+                        centerMode: "terminal",
+                        termCmd: "pip install django",
+                        termProgress: 100,
+                        termOut: "Downloading Django-5.1.4-py3-none-any.whl (8.3 MB)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 8.3/8.3 MB\n✔ Successfully installed Django-5.1.4!",
+                        rightMode: "env_diagram",
+                        envStage: 2
+                    }
+                ]
+            },
+            {
+                id: 2,
+                shortTitle: "۲. اسکلت پروژه",
+                fullTitle: "پرده ۲ از ۸: ساخت اسکلت پروژه و اپلیکیشن فروشگاه",
+                icon: "fa-folder-plus",
+                scenes: [
+                    {
+                        duration: 7000,
+                        icon: "fa-sitemap",
+                        subtitle: "ساخت هسته اصلی • دستور startproject",
+                        narration: "با دستور startproject، اسکلت اصلی وب‌سایت ساخته می‌شود. به ستون سمت راست نگاه کنید؛ فایل‌های حیاتی مثل manage.py و پوشه تنظیمات myshop به صورت خودکار خلق شدند.",
+                        treeFiles: ["venv/", "manage.py", "myshop/", "myshop/__init__.py", "myshop/settings.py", "myshop/urls.py"],
+                        activeFile: "myshop/settings.py",
+                        fileRoleTitle: "settings.py (اتاق فرمان)",
+                        fileRoleDesc: "تنظیم زبان فارسی، منطقه زمانی تهران، امنیت و اتصال به پایگاه داده در این فایل قرار دارد.",
+                        centerMode: "terminal",
+                        termCmd: "django-admin startproject myshop .",
+                        termProgress: 100,
+                        termOut: "✔ هسته اصلی پروژه myshop ایجاد شد.\n✔ فایل مدیریت مرکزی manage.py آماده است.",
+                        rightMode: "skeleton_info",
+                        skeletonStep: 1
+                    },
+                    {
+                        duration: 7500,
+                        icon: "fa-puzzle-piece",
+                        subtitle: "ماژولار کردن سایت • ساخت اپلیکیشن store",
+                        narration: "در جنگو، هر بخش از سایت (مثل فروشگاه، وبلاگ یا حساب کاربری) در یک بسته مستقل به نام App ساخته می‌شود. حالا اپلیکیشن «store» را می‌سازیم تا کدهای فروشگاه مرتب و تمیز بمانند.",
+                        treeFiles: ["venv/", "manage.py", "myshop/", "myshop/settings.py", "myshop/urls.py", "store/", "store/models.py", "store/views.py"],
+                        activeFile: "store/models.py",
+                        fileRoleTitle: "اپلیکیشن store (بخش فروشگاه)",
+                        fileRoleDesc: "تمام منطق محصولات، سبد خرید و صفحات فروشگاه درون این پوشه قرار می‌گیرد.",
+                        centerMode: "terminal",
+                        termCmd: "python manage.py startapp store",
+                        termProgress: 100,
+                        termOut: "✔ اپلیکیشن 'store' با فایل‌های models.py و views.py ساخته شد.\n✔ در settings.py به لیست INSTALLED_APPS اضافه گردید.",
+                        rightMode: "skeleton_info",
+                        skeletonStep: 2
+                    }
+                ]
+            },
+            {
+                id: 3,
+                shortTitle: "۳. دیتابیس و مدل‌ها",
+                fullTitle: "پرده ۳ از ۸: طراحی دیتابیس و تبدیل کد پایتون به جدول واقعی",
+                icon: "fa-database",
+                scenes: [
+                    {
+                        duration: 8000,
+                        icon: "fa-code",
+                        subtitle: "مدل‌سازی داده‌ها • نوشتن کلاس Product",
+                        narration: "برای ذخیره محصولات در دیتابیس، نیازی به نوشتن کدهای پیچیده SQL نداریم! در فایل models.py فقط با زبان ساده پایتون تعریف می‌کنیم هر محصول دارای «نام»، «قیمت» و «موجودی» است.",
+                        treeFiles: ["manage.py", "myshop/settings.py", "myshop/urls.py", "store/models.py", "store/views.py"],
+                        activeFile: "store/models.py",
+                        fileRoleTitle: "store/models.py (معمار دیتابیس)",
+                        fileRoleDesc: "تعریف ساختار اطلاعاتی محصولات با استفاده از ORM هوشمند جنگو.",
+                        centerMode: "code",
+                        codeFile: "store/models.py",
+                        codeLang: "Python • Django ORM",
+                        codeLines: [
+                            { text: "from django.db import models", hl: "" },
+                            { text: "", hl: "" },
+                            { text: "class Product(models.Model):", hl: "highlight-violet" },
+                            { text: "    name = models.CharField(max_length=120)", hl: "highlight-violet" },
+                            { text: "    price = models.IntegerField()", hl: "highlight-violet" },
+                            { text: "    category = models.CharField(max_length=50)", hl: "highlight-violet" },
+                            { text: "    in_stock = models.BooleanField(default=True)", hl: "highlight-violet" }
+                        ],
+                        rightMode: "database_visual",
+                        dbState: "blueprint"
+                    },
+                    {
+                        duration: 8000,
+                        icon: "fa-gears",
+                        subtitle: "ترجمه خودکار • اجرای دستور migrate",
+                        narration: "حالا با اجرای دستور migrate، جنگو به صورت خودکار فایل پایگاه داده db.sqlite3 را می‌سازد و کلاس پایتونی ما را به یک جدول واقعی با ستون‌های استاندارد تبدیل می‌کند!",
+                        treeFiles: ["manage.py", "db.sqlite3", "myshop/settings.py", "store/models.py", "store/migrations/0001_initial.py"],
+                        activeFile: "db.sqlite3",
+                        fileRoleTitle: "db.sqlite3 (پایگاه داده واقعی)",
+                        fileRoleDesc: "فایل ذخیره‌سازی اطلاعات سایت که به صورت خودکار توسط جنگو ساخته شد.",
+                        centerMode: "terminal",
+                        termCmd: "python manage.py makemigrations && python manage.py migrate",
+                        termProgress: 100,
+                        termOut: "Migrations for 'store':\n  store/migrations/0001_initial.py - Create model Product\nRunning migrations:\n  ✔ Applying store.0001_initial... OK!",
+                        rightMode: "database_visual",
+                        dbState: "table_created"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                shortTitle: "۴. پنل ادمین جادویی",
+                fullTitle: "پرده ۴ از ۸: ساخت مدیر کل و ثبت محصول در پنل مدیریت آماده",
+                icon: "fa-crown",
+                scenes: [
+                    {
+                        duration: 7500,
+                        icon: "fa-user-shield",
+                        subtitle: "شاهکار جنگو • ساخت حساب مدیر کل",
+                        narration: "یکی از جذاب‌ترین امکانات جنگو، پنل مدیریت کاملاً آماده و امن است! با دستور createsuperuser یک حساب مدیر می‌سازیم و مدل محصول را در فایل admin.py ثبت می‌کنیم.",
+                        treeFiles: ["manage.py", "db.sqlite3", "store/models.py", "store/admin.py", "store/views.py"],
+                        activeFile: "store/admin.py",
+                        fileRoleTitle: "store/admin.py (اتصال به پنل مدیریت)",
+                        fileRoleDesc: "با دو خط کد، جدول محصولات به پنل گرافیکی مدیر سایت اضافه می‌شود.",
+                        centerMode: "code",
+                        codeFile: "store/admin.py",
+                        codeLang: "Python • Django Admin",
+                        codeLines: [
+                            { text: "from django.contrib import admin", hl: "" },
+                            { text: "from .models import Product", hl: "" },
+                            { text: "", hl: "" },
+                            { text: "@admin.register(Product)", hl: "highlight-amber" },
+                            { text: "class ProductAdmin(admin.ModelAdmin):", hl: "highlight-amber" },
+                            { text: "    list_display = ('name', 'price', 'in_stock')", hl: "highlight-amber" }
+                        ],
+                        rightMode: "admin_browser",
+                        adminState: "login_ready"
+                    },
+                    {
+                        duration: 8500,
+                        icon: "fa-circle-plus",
+                        subtitle: "ثبت زنده داده • افزودن محصول توسط مدیر",
+                        narration: "نگاه کنید! مدیر سایت وارد آدرس /admin می‌شود و دو محصول واقعی یعنی «هدفون استودیویی پرو» و «ساعت هوشمند اولترا» را ثبت می‌کند. داده‌ها بلافاصله داخل جدول دیتابیس ذخیره شدند!",
+                        treeFiles: ["manage.py", "db.sqlite3", "store/models.py", "store/admin.py", "store/views.py"],
+                        activeFile: "db.sqlite3",
+                        fileRoleTitle: "ذخیره زنده در دیتابیس",
+                        fileRoleDesc: "رکوردهای جدید از طریق پنل ادمین وارد جدول store_product شدند.",
+                        centerMode: "code",
+                        codeFile: "store/admin.py",
+                        codeLang: "Live Database Sync",
+                        codeLines: [
+                            { text: "# داده‌های ثبت‌شده توسط مدیر در پنل:", hl: "" },
+                            { text: "Product.objects.create(", hl: "highlight-violet" },
+                            { text: "    name='هدفون استودیویی پرو',", hl: "highlight-amber" },
+                            { text: "    price=4850000, category='صوتی'", hl: "highlight-amber" },
+                            { text: ")", hl: "highlight-violet" },
+                            { text: "# ✔ با موفقیت در db.sqlite3 ذخیره شد!", hl: "" }
+                        ],
+                        rightMode: "admin_browser",
+                        adminState: "item_added"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                shortTitle: "۵. مغز متفکر و مسیریابی",
+                fullTitle: "پرده ۵ از ۸: نوشتن منطق سایت (Views) و مسیریابی (URLs)",
+                icon: "fa-route",
+                scenes: [
+                    {
+                        duration: 8000,
+                        icon: "fa-brain",
+                        subtitle: "مغز متفکر سایت • نوشتن تابع در views.py",
+                        narration: "حالا باید بگوییم وقتی کاربری وارد سایت شد چه اتفاقی بیفتد. در فایل views.py تابعی می‌نویسیم که تمام محصولات را از دیتابیس می‌خواند و برای نمایش به صفحه HTML تحویل می‌دهد.",
+                        treeFiles: ["myshop/urls.py", "store/models.py", "store/views.py", "store/urls.py"],
+                        activeFile: "store/views.py",
+                        fileRoleTitle: "store/views.py (مغز پردازشگر)",
+                        fileRoleDesc: "دریافت درخواست کاربر، خواندن اطلاعات از دیتابیس و ارسال به قالب گرافیکی.",
+                        centerMode: "code",
+                        codeFile: "store/views.py",
+                        codeLang: "Python • View Logic",
+                        codeLines: [
+                            { text: "from django.shortcuts import render", hl: "" },
+                            { text: "from .models import Product", hl: "" },
+                            { text: "", hl: "" },
+                            { text: "def home_shop(request):", hl: "highlight-violet" },
+                            { text: "    products = Product.objects.all()", hl: "highlight-amber" },
+                            { text: "    return render(request, 'index.html', {", hl: "highlight-violet" },
+                            { text: "        'products': products", hl: "highlight-violet" },
+                            { text: "    })", hl: "highlight-violet" }
+                        ],
+                        rightMode: "mvt_flow",
+                        flowStep: 1
+                    },
+                    {
+                        duration: 8000,
+                        icon: "fa-signs-post",
+                        subtitle: "تابلو راهنمای آدرس‌ها • تنظیم urls.py",
+                        narration: "در فایل urls.py آدرس اصلی سایت ('') را به تابع home_shop متصل می‌کنیم. به نمودار جریان داده در سمت چپ دقت کنید؛ درخواست کاربر از آدرس‌بار به View، سپس به دیتابیس و در نهایت به قالب هدایت می‌شود.",
+                        treeFiles: ["myshop/urls.py", "store/models.py", "store/views.py", "store/urls.py"],
+                        activeFile: "myshop/urls.py",
+                        fileRoleTitle: "myshop/urls.py (مسیریاب مرکزی)",
+                        fileRoleDesc: "اتصال آدرس‌های اینترنتی مرورگر به توابع پایتونی در views.py.",
+                        centerMode: "code",
+                        codeFile: "myshop/urls.py",
+                        codeLang: "Python • URL Routing",
+                        codeLines: [
+                            { text: "from django.contrib import admin", hl: "" },
+                            { text: "from django.urls import path", hl: "" },
+                            { text: "from store.views import home_shop", hl: "highlight-amber" },
+                            { text: "", hl: "" },
+                            { text: "urlpatterns = [", hl: "" },
+                            { text: "    path('admin/', admin.site.urls),", hl: "" },
+                            { text: "    path('', home_shop, name='home'),", hl: "highlight-violet" },
+                            { text: "]", hl: "" }
+                        ],
+                        rightMode: "mvt_flow",
+                        flowStep: 2
+                    }
+                ]
+            },
+            {
+                id: 6,
+                shortTitle: "۶. طراحی قالب پویا",
+                fullTitle: "پرده ۶ از ۸: طراحی ظاهر سایت با HTML و موتور قالب جنگو",
+                icon: "fa-palette",
+                scenes: [
+                    {
+                        duration: 8500,
+                        icon: "fa-wand-sparkles",
+                        subtitle: "زبان قالب جنگو • ترکیب HTML با داده‌های واقعی",
+                        narration: "حالا نوبت زیبایی سایت است! در پوشه templates فایل index.html را می‌سازیم. با استفاده از حلقه هوشمند {% for item in products %} و متغیرهای {{ item.name }}، جنگو به ازای هر محصول در دیتابیس یک کارت زیبا می‌سازد.",
+                        treeFiles: ["store/views.py", "store/templates/", "store/templates/index.html", "static/css/style.css"],
+                        activeFile: "store/templates/index.html",
+                        fileRoleTitle: "templates/index.html (قالب پویا)",
+                        fileRoleDesc: "ترکیب کدهای HTML/CSS با داده‌های زنده دیتابیس برای ساخت صفحات پویا.",
+                        centerMode: "code",
+                        codeFile: "store/templates/index.html",
+                        codeLang: "HTML + Django Template Language",
+                        codeLines: [
+                            { text: "<section class='products-grid'>", hl: "" },
+                            { text: "  {% for item in products %}", hl: "highlight-amber" },
+                            { text: "    <div class='product-card'>", hl: "" },
+                            { text: "      <h3>{{ item.name }}</h3>", hl: "highlight-violet" },
+                            { text: "      <p>{{ item.price }} تومان</p>", hl: "highlight-violet" },
+                            { text: "      <button>افزودن به سبد خرید</button>", hl: "" },
+                            { text: "    </div>", hl: "" },
+                            { text: "  {% endfor %}", hl: "highlight-amber" },
+                            { text: "</section>", hl: "" }
+                        ],
+                        rightMode: "template_transform",
+                        tplStage: "compiling"
+                    }
+                ]
+            },
+            {
+                id: 7,
+                shortTitle: "۷. اجرای سرور و تست محلی",
+                fullTitle: "پرده ۷ از ۸: روشن کردن سرور جنگو و باز شدن سایت در مرورگر",
+                icon: "fa-rocket",
+                scenes: [
+                    {
+                        duration: 8500,
+                        icon: "fa-play",
+                        subtitle: "لحظه حقیقت • اجرای دستور runserver",
+                        narration: "همه‌چیز آماده است! در ترمینال دستور python manage.py runserver را می‌زنیم. سرور جنگو روی پورت 8000 روشن می‌شود و همان‌طور که در مرورگر سمت چپ می‌بینید، فروشگاه کامل و پویا با محصولات واقعی بالا می‌آید!",
+                        treeFiles: ["manage.py", "db.sqlite3", "myshop/urls.py", "store/views.py", "store/templates/index.html"],
+                        activeFile: "manage.py",
+                        fileRoleTitle: "سرور توسعه فعال (Port 8000)",
+                        fileRoleDesc: "پاسخ‌گویی زنده به درخواست‌های HTTP در محیط محلی.",
+                        centerMode: "terminal",
+                        termCmd: "python manage.py runserver",
+                        termProgress: 100,
+                        termOut: "System check identified no issues (0 silenced).\nDjango version 5.1.4, using settings 'myshop.settings'\nStarting development server at http://127.0.0.1:8000/\n[GET / HTTP/1.1] 200 OK (14ms)",
+                        rightMode: "live_website",
+                        siteMode: "local"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                shortTitle: "۸. انتشار جهانی (Deploy)",
+                fullTitle: "پرده ۸ از ۸: انتقال به سرور ابری، اتصال دامنه و بازدید کاربران واقعی",
+                icon: "fa-earth-americas",
+                scenes: [
+                    {
+                        duration: 7500,
+                        icon: "fa-server",
+                        subtitle: "گام نهایی • انتقال پروژه به سرور ابری و تنظیمات امنیت",
+                        narration: "حالا می‌خواهیم سایت از کامپیوتر شخصی خارج شود و کل دنیا آن را ببینند! فایل‌های استاتیک را با collectstatic جمع‌آوری می‌کنیم، حالت DEBUG را خاموش می‌کنیم و پروژه را روی سرور ابری (Cloud) مستقر می‌کنیم.",
+                        treeFiles: ["manage.py", "staticfiles/", "myshop/wsgi.py", "Dockerfile / Nginx", "db.postgresql"],
+                        activeFile: "myshop/wsgi.py",
+                        fileRoleTitle: "استقرار نهایی (Production Deployment)",
+                        fileRoleDesc: "اتصال جنگو به وب‌سرور قدرتمند Nginx و Gunicorn روی سرور ابری.",
+                        centerMode: "terminal",
+                        termCmd: "python manage.py collectstatic && git push production main",
+                        termProgress: 100,
+                        termOut: "✔ 128 static files copied to '/var/www/myshop/staticfiles'.\n✔ Building production container...\n✔ SSL Certificate (HTTPS) issued for myshop.ir!",
+                        rightMode: "deployment_globe",
+                        deployStage: 1
+                    },
+                    {
+                        duration: 9500,
+                        icon: "fa-globe",
+                        subtitle: "تبریک! سایت شما رسماً روی اینترنت جهانی زنده است",
+                        narration: "تمام شد! دامنه رسمی https://myshop.ir با قفل امنیت SSL فعال شد. اکنون کاربران واقعی از سراسر کشور و جهان وارد سایت شما می‌شوند، محصولات را می‌بینند و خرید می‌کنند. به دنیای توسعه‌دهندگان جنگو خوش آمدید!",
+                        treeFiles: ["manage.py", "staticfiles/", "myshop/wsgi.py", "Nginx + Gunicorn", "SSL Active 🔒"],
+                        activeFile: "SSL Active 🔒",
+                        fileRoleTitle: "وب‌سایت زنده روی اینترنت",
+                        fileRoleDesc: "در دسترس ۲۴ ساعته برای تمام کاربران با امنیت کامل HTTPS.",
+                        centerMode: "live_website",
+                        siteMode: "production"
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. محاسبه زمان کل و وضعیت پخش خودکار (Zero-Click Engine)
+        // =========================================================================
+        let totalDuration = 0;
+        ACTS.forEach(act => act.scenes.forEach(sc => totalDuration += sc.duration));
+
+        let currentActIdx = 0;
+        let currentSceneIdx = 0;
+        let sceneElapsed = 0;
+        let lastTimestamp = performance.now();
+        let activeTimers = [];
+
+        // ارجاع به المان‌های DOM
+        const actsBarEl = document.getElementById('acts-bar');
+        const actHeaderTitleEl = document.getElementById('act-header-title');
+        const fileTreeEl = document.getElementById('file-tree-container');
+        const fileRoleTitleEl = document.getElementById('file-role-title');
+        const fileRoleDescEl = document.getElementById('file-role-desc');
+        const centerWorkspaceEl = document.getElementById('center-workspace');
+        const rightLiveViewEl = document.getElementById('right-live-view');
+        const narratorIconEl = document.getElementById('narrator-icon');
+        const narratorSubtitleEl = document.getElementById('narrator-subtitle');
+        const narratorTextEl = document.getElementById('narrator-text');
+        const sceneIndicatorEl = document.getElementById('scene-indicator');
+        const footerActNameEl = document.getElementById('footer-act-name');
+        const globalProgressBarEl = document.getElementById('global-progress-bar');
+        const globalPercentEl = document.getElementById('global-percent');
+
+        function clearAllTimers() {
+            activeTimers.forEach(id => clearTimeout(id));
+            activeTimers = [];
+        }
+
+        function animateTyping(targetEl, fullText, charDelay = 28, onDone = null) {
+            if (!targetEl) return;
+            targetEl.innerHTML = '';
+            targetEl.classList.add('typing-cursor');
+            let index = 0;
+            function step() {
+                if (index < fullText.length) {
+                    targetEl.innerHTML += fullText[index] === '\n' ? '<br>' : fullText[index];
+                    index++;
+                    activeTimers.push(setTimeout(step, charDelay));
+                } else {
+                    targetEl.classList.remove('typing-cursor');
+                    if (onDone) onDone();
+                }
+            }
+            step();
+        }
+
+        // =========================================================================
+        // 3. رندر نوار ۸ پرده در بالای صفحه
+        // =========================================================================
+        function updateTopActsBar() {
+            actsBarEl.innerHTML = ACTS.map((act, idx) => {
+                let stateClasses = "bg-midnight-900/80 text-slate-500 border-slate-800/80";
+                let fillWidth = "0%";
+
+                if (idx < currentActIdx) {
+                    stateClasses = "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+                    fillWidth = "100%";
+                } else if (idx === currentActIdx) {
+                    stateClasses = "bg-emerald-500/15 text-white border-emerald-400 shadow-sm shadow-emerald-500/20";
+                    const actProgress = ((currentSceneIdx + (sceneElapsed / act.scenes[currentSceneIdx].duration)) / act.scenes.length) * 100;
+                    fillWidth = `${Math.min(100, actProgress)}%`;
+                }
+
+                return `
+                    <div class="relative overflow-hidden rounded-lg px-2 py-1.5 border transition-all ${stateClasses}">
+                        <div class="absolute inset-y-0 right-0 bg-emerald-400/20 pointer-events-none transition-all duration-150" style="width: ${fillWidth}"></div>
+                        <div class="relative z-10 flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-semibold truncate">
+                            <i class="fa-solid ${act.icon} text-[10px] hidden md:inline"></i>
+                            <span class="truncate">${act.shortTitle}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. رندر درخت فایل‌ها (ستون اول)
+        // =========================================================================
+        function renderFileTree(scene) {
+            fileRoleTitleEl.textContent = scene.fileRoleTitle;
+            fileRoleDescEl.textContent = scene.fileRoleDesc;
+
+            fileTreeEl.innerHTML = scene.treeFiles.map((file, i) => {
+                const isFolder = file.endsWith('/');
+                const isNested = file.includes('/') && !file.endsWith('/');
+                const isActive = file === scene.activeFile;
+
+                let iconClass = "fa-solid fa-file-code text-violet-400";
+                if (isFolder) iconClass = "fa-solid fa-folder-open text-amber-400";
+                else if (file.endsWith('.py')) iconClass = "fa-brands fa-python text-amber-300";
+                else if (file.endsWith('.html')) iconClass = "fa-brands fa-html5 text-orange-400";
+                else if (file.endsWith('.css')) iconClass = "fa-brands fa-css3-alt text-sky-400";
+                else if (file.includes('sqlite') || file.includes('postgresql')) iconClass = "fa-solid fa-database text-sky-400";
+                else if (file.includes('SSL')) iconClass = "fa-solid fa-shield-halved text-emerald-400";
+
+                return `
+                    <div style="animation-delay: ${i * 60}ms" class="scene-fade ${isNested ? 'ml-4' : ''} px-2.5 py-2 rounded-xl flex items-center justify-between transition-all ${isActive ? 'bg-violet-500/20 text-white border border-violet-400/60 shadow-md' : 'text-slate-400 bg-midnight-900/40'}">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="${iconClass} text-xs"></i>
+                            <span class="truncate ${isActive ? 'font-bold text-white' : ''}">${file}</span>
+                        </div>
+                        ${isActive ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. رندر پنل میانی: ترمینال سبز زمردی یا ویرایشگر کد بنفش/طلایی
+        // =========================================================================
+        function renderCenterPanel(scene) {
+            if (scene.centerMode === "terminal") {
+                centerWorkspaceEl.className = "lg:col-span-4 glass-panel semantic-terminal rounded-2xl overflow-hidden flex flex-col scene-fade";
+                centerWorkspaceEl.innerHTML = `
+                    <div class="bg-midnight-900/95 px-4 py-2.5 flex items-center justify-between border-b border-slate-800" dir="ltr">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <span class="text-[11px] font-mono text-emerald-400 font-semibold">Terminal • bash</span>
+                        <i class="fa-solid fa-terminal text-emerald-500/70 text-xs"></i>
+                    </div>
+                    <div class="p-4 sm:p-5 font-mono text-xs sm:text-sm flex-1 flex flex-col justify-between bg-midnight-950/70" dir="ltr">
+                        <div class="space-y-3">
+                            <div>
+                                <span class="text-emerald-400 font-bold">(venv) $</span>
+                                <span id="live-term-cmd" class="text-white ml-1.5"></span>
+                            </div>
+                            <div id="live-term-out" class="opacity-0 transition-opacity duration-500 bg-midnight-900/90 border border-emerald-500/20 rounded-xl p-3.5 text-xs text-cyan-300 leading-relaxed whitespace-pre-line"></div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+                            <span>UTF-8 • Python 3.12</span>
+                            <span class="text-emerald-400">● Ready</span>
+                        </div>
+                    </div>
+                `;
+                const cmdTarget = document.getElementById('live-term-cmd');
+                const outTarget = document.getElementById('live-term-out');
+                animateTyping(cmdTarget, scene.termCmd, 26, () => {
+                    outTarget.textContent = scene.termOut;
+                    outTarget.classList.remove('opacity-0');
+                });
+
+            } else if (scene.centerMode === "code") {
+                centerWorkspaceEl.className = "lg:col-span-4 glass-panel semantic-code rounded-2xl overflow-hidden flex flex-col scene-fade";
+                centerWorkspaceEl.innerHTML = `
+                    <div class="bg-midnight-900/95 px-4 py-2.5 flex items-center justify-between border-b border-slate-800" dir="ltr">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-code text-violet-400 text-xs"></i>
+                            <span class="text-xs font-mono text-amber-300 font-bold">${scene.codeFile}</span>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/20">${scene.codeLang}</span>
+                    </div>
+                    <div class="p-4 font-mono text-xs sm:text-[13px] flex-1 flex flex-col justify-center bg-midnight-950/70 space-y-1 overflow-x-auto" dir="ltr">
+                        ${scene.codeLines.map((line, idx) => `
+                            <div style="animation-delay: ${idx * 120}ms" class="scene-fade code-line ${line.hl} flex items-center gap-3">
+                                <span class="text-slate-600 select-none w-4 text-right text-[11px]">${idx + 1}</span>
+                                <pre class="text-slate-100 whitespace-pre">${escapeHtml(line.text)}</pre>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (scene.centerMode === "live_website") {
+                // در سکانس پایانی، پنل میانی وضعیت سرور ابری و مانیتورینگ ترافیک را نشان می‌دهد
+                centerWorkspaceEl.className = "lg:col-span-4 glass-panel semantic-terminal rounded-2xl overflow-hidden flex flex-col scene-fade";
+                centerWorkspaceEl.innerHTML = `
+                    <div class="bg-midnight-900/95 px-4 py-2.5 flex items-center justify-between border-b border-slate-800">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-server"></i> سرور ابری فعال (Cloud Production)
+                        </span>
+                        <span class="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">99.99% Uptime</span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="glass-sub p-3 rounded-xl">
+                                <div class="text-slate-400 text-[11px]">وضعیت امنیت</div>
+                                <div class="text-emerald-400 font-bold mt-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-lock"></i> SSL / HTTPS فعال
+                                </div>
+                            </div>
+                            <div class="glass-sub p-3 rounded-xl">
+                                <div class="text-slate-400 text-[11px]">سرعت پاسخ سرور</div>
+                                <div class="text-cyan-400 font-bold font-mono mt-1">18 ms (فوق‌سریع)</div>
+                            </div>
+                        </div>
+
+                        <div class="glass-sub p-3.5 rounded-xl space-y-2 font-mono text-[11px]" dir="ltr">
+                            <div class="text-slate-400 mb-1">Live Incoming Traffic Logs:</div>
+                            <div class="text-emerald-400">✔ [Tehran] GET / 200 OK</div>
+                            <div class="text-cyan-400">✔ [Shiraz] GET /products/ 200 OK</div>
+                            <div class="text-violet-400">✔ [Amsterdam] GET /api/items 200 OK</div>
+                            <div class="text-amber-300">✔ [Mashhad] POST /cart/add/ 201 Created</div>
+                        </div>
+
+                        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 text-center text-emerald-300 font-semibold">
+                            سایت شما اکنون به صورت ۲۴ ساعته در دسترس تمام کاربران جهان است!
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 6. رندر پنل سمت چپ: نمای زنده دیتابیس، جریان MVT، پنل ادمین و مرورگر
+        // =========================================================================
+        function renderRightPanel(scene) {
+            const mode = scene.rightMode;
+
+            // حالت ۱: دیاگرام آماده‌سازی محیط
+            if (mode === "env_diagram") {
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-terminal rounded-2xl p-5 flex flex-col justify-between scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold text-cyan-400"><i class="fa-solid fa-layer-group ml-1.5"></i>معماری لایه‌های پایه</span>
+                        <span class="text-[11px] text-slate-400">مرحله آماده‌سازی</span>
+                    </div>
+                    <div class="my-auto space-y-3 py-4">
+                        <div class="glass-sub p-4 rounded-2xl border-r-4 border-r-sky-400 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-sm text-white">۱. سیستم‌عامل و موتور Python 3.12</div>
+                                <div class="text-xs text-slate-400 mt-0.5">بستر اجرایی سریع و استاندارد</div>
+                            </div>
+                            <i class="fa-brands fa-python text-2xl text-sky-400"></i>
+                        </div>
+                        <div class="glass-sub p-4 rounded-2xl border-r-4 border-r-emerald-400 flex items-center justify-between">
+                            <div>
+                                <div class="font-bold text-sm text-white">۲. محیط ایزوله (Virtual Environment)</div>
+                                <div class="text-xs text-slate-400 mt-0.5">جلوگیری از تداخل نسخه‌ها و امنیت بیشتر</div>
+                            </div>
+                            <i class="fa-solid fa-box-open text-2xl text-emerald-400"></i>
+                        </div>
+                        <div class="glass-sub p-4 rounded-2xl border-r-4 border-r-violet-400 flex items-center justify-between transition-all ${scene.envStage === 2 ? 'ring-2 ring-emerald-400 bg-emerald-500/10' : 'opacity-40'}">
+                            <div>
+                                <div class="font-bold text-sm text-white">۳. هسته فریم‌ورک Django 5.1</div>
+                                <div class="text-xs text-slate-400 mt-0.5">${scene.envStage === 2 ? 'نصب شد و آماده فرمان است!' : 'در انتظار نصب...'}</div>
+                            </div>
+                            <i class="fa-solid fa-bolt text-2xl text-violet-400"></i>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-center text-slate-400">فلسفه جنگو: «با باتری‌های همراه» (همه‌چیز از پیش آماده است)</div>
+                `;
+            }
+
+            // حالت ۲: ساختار پروژه و اپلیکیشن
+            else if (mode === "skeleton_info") {
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-code rounded-2xl p-5 flex flex-col justify-between scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold text-violet-400"><i class="fa-solid fa-cubes ml-1.5"></i>سازمان‌دهی هوشمند پروژه</span>
+                        <span class="text-[11px] font-mono text-slate-400">Project vs App</span>
+                    </div>
+                    <div class="my-auto grid grid-cols-1 gap-3 py-3">
+                        <div class="glass-sub p-4 rounded-2xl border border-violet-500/30">
+                            <div class="flex items-center gap-2 text-violet-300 font-bold text-sm mb-1.5">
+                                <i class="fa-solid fa-building"></i>
+                                <span>پروژه اصلی (myshop)</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                حکم ساختمان اصلی و اتاق فرمان را دارد. تنظیمات کلی، امنیت و مسیریابی اصلی کل سایت در اینجا قرار می‌گیرد.
+                            </p>
+                        </div>
+
+                        <div class="flex justify-center text-emerald-400 text-lg">
+                            <i class="fa-solid fa-arrow-down-long animate-bounce"></i>
+                        </div>
+
+                        <div class="glass-sub p-4 rounded-2xl border border-emerald-500/30 transition-all ${scene.skeletonStep === 2 ? 'ring-2 ring-emerald-400 bg-emerald-500/10' : 'opacity-40'}">
+                            <div class="flex items-center gap-2 text-emerald-300 font-bold text-sm mb-1.5">
+                                <i class="fa-solid fa-store"></i>
+                                <span>اپلیکیشن فروشگاه (store)</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                یکی از واحدهای تخصصی داخل ساختمان است که مخصوص مدیریت محصولات، قیمت‌ها و نمایش فروشگاه ساخته شده است.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-[11px] text-center text-slate-400">این ساختار ماژولار باعث می‌شود توسعه سایت‌های بزرگ بسیار ساده باشد</div>
+                `;
+            }
+
+            // حالت ۳: تبدیل کد پایتون به جدول دیتابیس SQLite
+            else if (mode === "database_visual") {
+                const isCreated = scene.dbState === "table_created";
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-db rounded-2xl p-5 flex flex-col justify-between scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold text-sky-400"><i class="fa-solid fa-database ml-1.5"></i>پایگاه داده (SQLite Database)</span>
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded ${isCreated ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400'}">
+                            ${isCreated ? 'جدول store_product فعال است' : 'در حال طراحی نقشه'}
+                        </span>
+                    </div>
+
+                    <div class="my-auto py-3">
+                        <div class="rounded-2xl overflow-hidden border ${isCreated ? 'border-sky-400/60 shadow-lg shadow-sky-500/10' : 'border-dashed border-slate-700'} bg-midnight-900/90">
+                            <div class="bg-sky-500/15 px-4 py-2.5 flex items-center justify-between border-b border-sky-500/20">
+                                <span class="font-mono text-xs font-bold text-sky-300" dir="ltr">Table: store_product</span>
+                                <span class="text-[10px] text-sky-400">${isCreated ? '✔ ساخته شد' : '⏳ در انتظار migrate'}</span>
+                            </div>
+                            <div class="p-3 overflow-x-auto">
+                                <table class="w-full text-right text-xs">
+                                    <thead>
+                                        <tr class="text-slate-400 border-b border-slate-800 font-mono text-[11px]">
+                                            <th class="pb-2">id</th>
+                                            <th class="pb-2">name (متن)</th>
+                                            <th class="pb-2">price (عدد)</th>
+                                            <th class="pb-2">in_stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-800/60">
+                                        <tr>
+                                            <td class="py-2.5 font-mono text-slate-500">1</td>
+                                            <td class="py-2.5 text-slate-400 italic">${isCreated ? '(آماده دریافت داده)' : '---'}</td>
+                                            <td class="py-2.5 font-mono text-slate-500">---</td>
+                                            <td class="py-2.5 text-emerald-400">True</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-slate-400 bg-midnight-900/70 p-2.5 rounded-xl border border-slate-800 text-center">
+                        موتور ORM جنگو کدهای پایتون را خودکار به دستورات استاندارد SQL تبدیل می‌کند.
+                    </div>
+                `;
+            }
+
+            // حالت ۴: مرورگر پنل ادمین آماده جنگو
+            else if (mode === "admin_browser") {
+                const isAdded = scene.adminState === "item_added";
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-browser rounded-2xl overflow-hidden flex flex-col scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <!-- نوار مرورگر -->
+                    <div class="bg-slate-900 px-3.5 py-2 flex items-center justify-between border-b border-slate-800" dir="ltr">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="bg-midnight-950 px-3 py-0.5 rounded-md text-[11px] font-mono text-sky-300 border border-slate-800">
+                            http://127.0.0.1:8000/admin/
+                        </div>
+                        <i class="fa-solid fa-crown text-amber-400 text-xs"></i>
+                    </div>
+
+                    <!-- محیط پنل ادمین با کنتراست بالا -->
+                    <div class="flex-1 bg-slate-100 text-slate-900 p-4 flex flex-col justify-between">
+                        <div class="bg-[#0C4B33] text-white px-3.5 py-2 rounded-xl flex items-center justify-between text-xs shadow">
+                            <span class="font-bold">مدیریت سایت مای‌شاپ (Django Admin)</span>
+                            <span class="text-emerald-200 text-[11px]">خوش آمدید، مدیر کل</span>
+                        </div>
+
+                        <div class="my-auto py-2 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-slate-700">لیست محصولات در دیتابیس:</span>
+                                <span class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">+ افزودن محصول جدید</span>
+                            </div>
+
+                            ${isAdded ? `
+                                <div class="bg-white rounded-xl p-3 border border-emerald-300 shadow-sm space-y-2 scene-fade">
+                                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                        <span class="font-bold text-xs text-slate-800">🎧 هدفون استودیویی پرو</span>
+                                        <span class="font-mono text-xs font-bold text-emerald-600">4,850,000 تومان</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-xs text-slate-800">⌚ ساعت هوشمند اولترا</span>
+                                        <span class="font-mono text-xs font-bold text-emerald-600">6,200,000 تومان</span>
+                                    </div>
+                                </div>
+                                <div class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-2 rounded-xl flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                    <span>محصولات با موفقیت ذخیره و به دیتابیس منتقل شدند!</span>
+                                </div>
+                            ` : `
+                                <div class="bg-white rounded-xl p-4 border border-slate-200 text-center text-xs text-slate-500">
+                                    پنل مدیریت بدون نوشتن حتی یک خط کد طراحی آماده شد!
+                                </div>
+                            `}
+                        </div>
+
+                        <div class="text-[10px] text-slate-500 text-center">پنل ادمین جنگو دارای سیستم ورود امن، سطح دسترسی و جستجوی پیشرفته است.</div>
+                    </div>
+                `;
+            }
+
+            // حالت ۵: جریان انیمیشنی معماری MVT با SVG
+            else if (mode === "mvt_flow") {
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-code rounded-2xl p-5 flex flex-col justify-between scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold text-violet-400"><i class="fa-solid fa-diagram-project ml-1.5"></i>جریان زنده درخواست (MVT Flow)</span>
+                        <span class="text-[11px] text-emerald-400 font-semibold">● در حال انتقال داده</span>
+                    </div>
+
+                    <!-- نمودار بصری جریان بسته‌های داده -->
+                    <div class="my-auto py-3 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex-1 glass-sub p-3 rounded-xl text-center border border-sky-500/40">
+                                <i class="fa-solid fa-globe text-sky-400 text-lg mb-1"></i>
+                                <div class="text-xs font-bold">۱. مرورگر کاربر</div>
+                                <div class="text-[10px] font-mono text-slate-400">Request /</div>
+                            </div>
+                            <i class="fa-solid fa-arrow-left text-emerald-400 animate-pulse"></i>
+                            <div class="flex-1 glass-sub p-3 rounded-xl text-center border border-amber-500/40">
+                                <i class="fa-solid fa-signs-post text-amber-400 text-lg mb-1"></i>
+                                <div class="text-xs font-bold">۲. مسیریاب URLs</div>
+                                <div class="text-[10px] font-mono text-slate-400">urls.py</div>
+                            </div>
+                        </div>
+
+                        <!-- خط اتصال انیمیشنی SVG -->
+                        <div class="flex justify-center">
+                            <svg width="40" height="28" viewBox="0 0 40 28">
+                                <line x1="20" y1="0" x2="20" y2="28" stroke="#10b981" stroke-width="3" stroke-dasharray="5,5" class="animate-flow-dash" />
+                            </svg>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex-1 glass-sub p-3 rounded-xl text-center border border-violet-500/50 bg-violet-500/10">
+                                <i class="fa-solid fa-brain text-violet-400 text-lg mb-1"></i>
+                                <div class="text-xs font-bold">۳. منطق View</div>
+                                <div class="text-[10px] font-mono text-slate-400">home_shop()</div>
+                            </div>
+                            <i class="fa-solid fa-arrows-left-right text-sky-400 animate-pulse"></i>
+                            <div class="flex-1 glass-sub p-3 rounded-xl text-center border border-sky-500/50 bg-sky-500/10">
+                                <i class="fa-solid fa-database text-sky-400 text-lg mb-1"></i>
+                                <div class="text-xs font-bold">۴. دیتابیس Model</div>
+                                <div class="text-[10px] font-mono text-slate-400">Product.all()</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-center text-emerald-300 bg-emerald-500/10 py-2 px-3 rounded-xl border border-emerald-500/20">
+                        کل این فرآیند واکشی اطلاعات در کمتر از ۱۰ هزارم ثانیه انجام می‌شود!
+                    </div>
+                `;
+            }
+
+            // حالت ۶: تبدیل زنده کد قالب به کارت‌های گرافیکی زیبا
+            else if (mode === "template_transform") {
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-browser rounded-2xl overflow-hidden flex flex-col scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="bg-slate-900 px-3.5 py-2 flex items-center justify-between border-b border-slate-800">
+                        <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-wand-magic-sparkles ml-1.5"></i>خروجی زنده موتور قالب (Template Engine)</span>
+                        <span class="text-[10px] font-mono text-slate-400">HTML Rendered</span>
+                    </div>
+
+                    <div class="flex-1 bg-slate-50 text-slate-900 p-4 flex flex-col justify-between">
+                        <div class="text-xs font-bold text-slate-600 mb-2">کارت‌های ساخته‌شده از حلقه <span class="font-mono text-violet-600" dir="ltr">{% for %}</span> :</div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+                            <!-- کارت محصول ۱ -->
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg mb-2.5">
+                                    <i class="fa-solid fa-headphones"></i>
+                                </div>
+                                <div class="font-extrabold text-xs text-slate-800">هدفون استودیویی پرو</div>
+                                <div class="text-[11px] text-emerald-600 font-bold mt-1">4,850,000 تومان</div>
+                                <div class="mt-2.5 bg-slate-900 text-white text-[10px] font-bold py-1.5 rounded-lg text-center">افزودن به سبد خرید</div>
+                            </div>
+
+                            <!-- کارت محصول ۲ -->
+                            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+                                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg mb-2.5">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <div class="font-extrabold text-xs text-slate-800">ساعت هوشمند اولترا</div>
+                                <div class="text-[11px] text-emerald-600 font-bold mt-1">6,200,000 تومان</div>
+                                <div class="mt-2.5 bg-slate-900 text-white text-[10px] font-bold py-1.5 rounded-lg text-center">افزودن به سبد خرید</div>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-slate-500 text-center mt-2">
+                            هر محصول جدیدی که در پنل ادمین اضافه شود، به صورت خودکار اینجا نمایش داده می‌شود.
+                        </div>
+                    </div>
+                `;
+            }
+
+            // حالت ۷: مرورگر کامل وب‌سایت زنده (محلی یا آنلاین روی اینترنت)
+            else if (mode === "live_website") {
+                const isProd = scene.siteMode === "production";
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-browser rounded-2xl overflow-hidden flex flex-col scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <!-- نوار آدرس مرورگر -->
+                    <div class="bg-slate-900 px-3.5 py-2 flex items-center justify-between border-b border-slate-800" dir="ltr">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="bg-midnight-950 px-3 py-1 rounded-lg text-[11px] font-mono flex items-center gap-1.5 border ${isProd ? 'border-emerald-500/40 text-emerald-300' : 'border-sky-500/30 text-sky-300'}">
+                            <i class="fa-solid ${isProd ? 'fa-lock text-emerald-400' : 'fa-server text-sky-400'}"></i>
+                            <span>${isProd ? 'https://myshop.ir' : 'http://127.0.0.1:8000'}</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded ${isProd ? 'bg-emerald-500/20 text-emerald-400' : 'bg-sky-500/20 text-sky-400'}">
+                            ${isProd ? 'LIVE' : 'LOCAL'}
+                        </span>
+                    </div>
+
+                    <!-- رابط کاربری کامل فروشگاه طراحی‌شده -->
+                    <div class="flex-1 bg-white text-slate-900 p-4 flex flex-col justify-between">
+                        <!-- هدر سایت -->
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">M</span>
+                                <span class="font-extrabold text-sm text-slate-900">فروشگاه دیجیتال مای‌شاپ</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] text-slate-600">
+                                <span class="bg-slate-100 px-2 py-1 rounded-lg font-bold text-emerald-700"><i class="fa-solid fa-cart-shopping ml-1"></i>سبد خرید (۲)</span>
+                            </div>
+                        </div>
+
+                        <!-- بنر فروشگاه -->
+                        <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 my-2 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-extrabold text-emerald-400">ساخته‌شده با قدرت Django</div>
+                                <div class="text-[11px] text-slate-300 mt-0.5">تجربه خرید سریع، امن و متصل به پایگاه داده</div>
+                            </div>
+                            <i class="fa-solid fa-bag-shopping text-2xl text-emerald-400"></i>
+                        </div>
+
+                        <!-- کارت محصولات -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div class="font-bold text-xs text-slate-800">🎧 هدفون استودیویی پرو</div>
+                                <div class="text-[11px] text-emerald-600 font-extrabold mt-1">4,850,000 تومان</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                <div class="font-bold text-xs text-slate-800">⌚ ساعت هوشمند اولترا</div>
+                                <div class="text-[11px] text-emerald-600 font-extrabold mt-1">6,200,000 تومان</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                            <span>${isProd ? '🌐 متصل به اینترنت جهانی و قابل دسترس برای همه' : '💻 در حال اجرا روی سرور محلی توسعه'}</span>
+                            <span class="font-mono text-emerald-600 font-bold">200 OK</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // حالت ۸: دیاگرام انتقال از کامپیوتر به سرور ابری
+            else if (mode === "deployment_globe") {
+                rightLiveViewEl.className = "lg:col-span-5 glass-panel semantic-terminal rounded-2xl p-5 flex flex-col justify-between scene-fade";
+                rightLiveViewEl.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <span class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-cloud-arrow-up ml-1.5"></i>استقرار روی سرور ابری (Cloud Deployment)</span>
+                        <span class="text-[11px] font-mono text-cyan-300">myshop.ir</span>
+                    </div>
+
+                    <div class="my-auto py-4 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex-1 glass-sub p-3.5 rounded-2xl text-center border border-slate-700">
+                                <i class="fa-solid fa-laptop-code text-2xl text-violet-400 mb-1.5"></i>
+                                <div class="text-xs font-bold">کامپیوتر توسعه‌دهنده</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">کدهای آماده و تست‌شده</div>
+                            </div>
+
+                            <div class="flex flex-col items-center text-emerald-400">
+                                <span class="text-[10px] font-mono mb-1">Git Push</span>
+                                <i class="fa-solid fa-arrow-left-long text-xl animate-pulse"></i>
+                            </div>
+
+                            <div class="flex-1 glass-sub p-3.5 rounded-2xl text-center border border-emerald-400/60 bg-emerald-500/10">
+                                <i class="fa-solid fa-server text-2xl text-emerald-400 mb-1.5"></i>
+                                <div class="text-xs font-bold">سرور ابری اینترنت</div>
+                                <div class="text-[10px] text-emerald-300 mt-0.5">Nginx + Gunicorn + SSL</div>
+                            </div>
+                        </div>
+
+                        <div class="glass-sub p-3.5 rounded-2xl border border-cyan-500/30 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-lock text-xl text-emerald-400"></i>
+                                <div>
+                                    <div class="text-xs font-bold text-white">گواهی امنیت SSL فعال شد</div>
+                                    <div class="text-[11px] text-slate-400">اتصال رمزنگاری‌شده با آدرس https://myshop.ir</div>
+                                </div>
+                            </div>
+                            <span class="text-xs font-mono text-emerald-400 font-bold">HTTPS</span>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-center text-slate-400">آماده نمایش سایت واقعی به میلیون‌ها کاربر...</div>
+                `;
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // =========================================================================
+        // 7. رندر کامل یک سکانس و به‌روزرسانی راوی سینمایی
+        // =========================================================================
+        function renderCurrentScene() {
+            clearAllTimers();
+            const act = ACTS[currentActIdx];
+            const scene = act.scenes[currentSceneIdx];
+
+            actHeaderTitleEl.textContent = act.fullTitle;
+            footerActNameEl.textContent = act.fullTitle;
+            narratorIconEl.className = `fa-solid ${scene.icon} text-lg`;
+            narratorSubtitleEl.textContent = scene.subtitle;
+            sceneIndicatorEl.textContent = `سکانس ${currentSceneIdx + 1} از ${act.scenes.length}`;
+
+            // انیمیشن نرم تغییر متن راوی
+            narratorTextEl.style.opacity = '0';
+            setTimeout(() => {
+                narratorTextEl.textContent = scene.narration;
+                narratorTextEl.style.transition = 'opacity 0.4s ease';
+                narratorTextEl.style.opacity = '1';
+            }, 70);
+
+            updateTopActsBar();
+            renderFileTree(scene);
+            renderCenterPanel(scene);
+            renderRightPanel(scene);
+        }
+
+        // =========================================================================
+        // 8. حلقه اصلی اجرای خودکار (Zero-Click Continuous Loop)
+        // =========================================================================
+        function nextScene() {
+            const act = ACTS[currentActIdx];
+            if (currentSceneIdx + 1 < act.scenes.length) {
+                currentSceneIdx++;
+            } else if (currentActIdx + 1 < ACTS.length) {
+                currentActIdx++;
+                currentSceneIdx = 0;
+            } else {
+                // پایان پرده هشتم -> بازگشت خودکار و بی‌وقفه به پرده اول
+                currentActIdx = 0;
+                currentSceneIdx = 0;
+            }
+            sceneElapsed = 0;
+            renderCurrentScene();
+        }
+
+        function calculateGlobalProgress() {
+            let passed = 0;
+            for (let a = 0; a < ACTS.length; a++) {
+                for (let s = 0; s < ACTS[a].scenes.length; s++) {
+                    if (a < currentActIdx || (a === currentActIdx && s < currentSceneIdx)) {
+                        passed += ACTS[a].scenes[s].duration;
+                    } else if (a === currentActIdx && s === currentSceneIdx) {
+                        passed += sceneElapsed;
+                    }
+                }
+            }
+            return Math.min(100, Math.round((passed / totalDuration) * 100));
+        }
+
+        function mainLoop(now) {
+            const dt = now - lastTimestamp;
+            lastTimestamp = now;
+
+            const currentScene = ACTS[currentActIdx].scenes[currentSceneIdx];
+            sceneElapsed += dt;
+
+            // به‌روزرسانی نوار پیشرفت پرده فعلی و پیشرفت کلی
+            updateTopActsBar();
+            const pct = calculateGlobalProgress();
+            globalProgressBarEl.style.width = `${pct}%`;
+            globalPercentEl.textContent = `${pct}%`;
+
+            if (sceneElapsed >= currentScene.duration) {
+                nextScene();
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        // شروع خودکار بلافاصله پس از بارگذاری صفحه بدون نیاز به هیچ کلیکی
+        window.onload = function () {
+            renderCurrentScene();
+            lastTimestamp = performance.now();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
